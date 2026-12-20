@@ -81,7 +81,7 @@ video{width:100%;border-radius:16px;background:#132e42;aspect-ratio:16/9}
 header.sticky{position:relative}
 header .glass>div+div{display:none}
 .dock{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;box-shadow:0 -4px 24px #15364d12;z-index:45;padding:9px 0 calc(9px + env(safe-area-inset-bottom))}
-.dock a{flex:1;text-align:center;color:#516578;font-size:13px}
+.dock a{flex:1;white-space:nowrap;text-align:center;color:#516578;font-size:clamp(12px,3.4vw,13px)}
 .dock svg{margin:0 auto 3px}
 .dock .on{color:#007766;font-weight:bold}
 main h1{font-size:24px!important;line-height:1.4!important}
@@ -104,7 +104,7 @@ main section{overflow-x:auto}
         '/followups': '随访管理',
         '/events': '风险事件',
         '/education': '健康教育',
-        '/videos':'科普视频','/more':'全部功能','/ai': '智能问答',
+        '/videos':'科普视频','/more':'全部功能','/assistant':'小助手','/ai': '知识问答',
         '/profiles': '患者画像',
         '/dce': 'DCE演示',
         '/system': '系统说明'
@@ -117,7 +117,7 @@ main section{overflow-x:auto}
         { path: '/followups', label: '随访管理' },
         { path: '/events', label: '风险事件' },
         { path: '/education', label: '健康教育' },
-        {path:'/videos',label:'科普视频'}, { path: '/ai', label: '智能问答' },
+        {path:'/videos',label:'科普视频'}, { path: '/ai', label: '知识问答' },{path:'/assistant',label:'小助手'},
         { path: '/profiles', label: '画像' },
         { path: '/dce', label: 'DCE' },
         { path: '/system', label: '系统说明' }
@@ -354,7 +354,7 @@ main section{overflow-x:auto}
         return `
           <div class="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
-              <div class="label">心脏康复智能问答</div>
+              <div class="label">心脏康复知识问答</div>
               <h1 class="mt-2 text-3xl font-bold text-slate-800">本地知识库问答</h1>
             </div>
             <span class="chip bg-violet-50 text-violet-700">本地知识库</span>
@@ -1111,7 +1111,8 @@ main section{overflow-x:auto}
           case '/videos':return `<h1 class="text-3xl font-bold">心脏康复课堂</h1><p class="my-3 text-slate-600">字幕短片 · 仅供科研演示，不能替代诊疗</p>
           <div class="grid gap-5 md:grid-cols-2">${lessons.map((v,i)=>`<article class="bg-white rounded-3xl p-4 shadow-soft"><video controls playsinline preload="metadata" poster="${v.poster}" src="${v.src}" onplay="document.querySelectorAll('video').forEach(v=>{if(v!==this)v.pause()})"></video><div class="mt-4 text-sm text-teal-700">${v.category}</div><h2 class="text-xl font-bold">${v.title}</h2></article>`).join('')}</div>
           <section class="mt-5 rounded-2xl bg-white p-5"><label>试播本机视频（仅本次，不上传）<input class="block w-full my-3" type="file" accept="video/*" onchange="previewClip(this)"></label><video hidden controls playsinline id="preview"></video></section>`;
-          case '/ai': return (qaUrl.startsWith('https://')?'<a class="block bg-teal-700 text-white p-4 rounded-xl mb-4" target="_blank" rel="noopener noreferrer" href="'+qaUrl+'">打开阿里云测试版 ↗</a>':'')+renderAiPage();
+          case '/ai': return renderAiPage();
+          case '/assistant': return renderAssistant();
           case '/profiles': return renderPatientsPage(store);
           case '/dce': return renderPatientsPage(store);
           case '/system': return renderSystemPage();
@@ -1280,6 +1281,40 @@ main section{overflow-x:auto}
         player.hidden=false;player.src=clip=URL.createObjectURL(input.files[0]);
       }
       if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js');
+      function renderAssistant(){
+        const web = /^https:\/\//.test(qaUrl);
+        const api = typeof assistantApi==='string' && /^https:\/\//.test(assistantApi);
+        return `<section class="bg-white rounded-3xl shadow-soft p-5 mx-auto max-w-2xl">
+          <div class="flex items-center gap-3"><div class="rounded-2xl bg-teal-700 text-white text-3xl p-3">✦</div>
+          <div><h1 class="font-bold text-2xl">心脏康复小助手</h1><p class="text-sm text-teal-700">大模型问答 · ${api||web?'科研测试':'等待接入'}</p></div></div>
+          <div class="rounded-2xl bg-teal-50 p-4 my-5 leading-7">${api||web?'可以咨询心脏康复相关的科普问题。':'小助手暂未连接大模型。现在可以在知识问答中查找血压监测、运动康复和复诊等常见问题。'}</div>
+          ${web?'<a class="block text-center bg-teal-700 text-white rounded-xl p-3 mb-4" target="_blank" rel="noopener noreferrer" id="assistantLink">打开阿里云小助手 ↗</a>':''}
+          ${api?`<form id="askModel"><textarea aria-label="输入问题" required maxlength="1000" class="border w-full rounded-xl p-3" placeholder="输入康复科普问题"></textarea><button class="bg-teal-700 text-white rounded-xl px-5 py-3 disabled:opacity-50">发送</button><div class="whitespace-pre-wrap break-words my-4" role="status"></div></form>`:''}
+          <a class="block text-center border border-teal-700 text-teal-800 font-bold rounded-xl p-3" href="#/ai">查看知识问答 →</a>
+          <p class="text-sm text-slate-500 mt-5">仅供科研演示，请勿输入真实患者信息。回答不能替代医生诊疗。</p></section>`;
+      }
+      function bindAssistant(){
+        const link=document.querySelector('#assistantLink');
+        if(link)link.href=qaUrl;
+        const form=document.querySelector('#askModel');
+        if(!form)return;
+        form.onsubmit=async e=>{
+          e.preventDefault();
+          const question=form.querySelector('textarea').value.trim(), btn=form.querySelector('button'), out=form.querySelector('[role=status]');
+          if(!question||btn.disabled)return;
+          btn.disabled=true;
+          out.textContent='正在获取回答…';
+          const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),45000);
+          try{
+            const r=await fetch(assistantApi,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question}),signal:controller.signal,credentials:'omit'});
+            if(!r.ok)throw Error();
+            const {answer}=await r.json();
+            if(typeof answer!=='string'||!answer.trim())throw Error();
+            out.textContent=answer;
+          }catch{out.textContent='暂时无法获取回答，请稍后重试或查看知识问答。'}
+          finally{clearTimeout(timer);btn.disabled=false}
+        };
+      }
       function renderApp() {
         if(clip)URL.revokeObjectURL(clip);
         window.scrollTo(0,0);
@@ -1314,11 +1349,12 @@ main section{overflow-x:auto}
               </div>
               ${renderRouteContent(page, store)}
             </main>
-            <nav class="dock">${['/home','/patients','/videos','/ai','/more'].map((r,i)=>`<a class="${page===r?'on':''}" href="#${r}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${['M3 10L12 3L21 10V21H15V14H9V21H3Z','M12 3a4 4 0 1 0 .01 0M4 21a8 7 0 0 1 16 0','M3 4H21V20H3ZM10 8L16 12L10 16Z','M3 4H21V17H10L5 21V17H3ZM7 9H17M7 13H13','M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z'][i]}"/></svg>${['首页','患者','科普视频','问答','更多'][i]}</a>`).join('')}</nav>
+            <nav class="dock">${['/home','/patients','/videos','/ai','/assistant','/more'].map((r,i)=>`<a class="${page===r?'on':''}" href="#${r}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${['M3 10L12 3L21 10V21H15V14H9V21H3Z','M12 3a4 4 0 1 0 .01 0M4 21a8 7 0 0 1 16 0','M3 4H21V20H3ZM10 8L16 12L10 16Z','M3 4H21V17H10L5 21V17H3ZM7 9H17M7 13H13','M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z','M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z'][i]}"/></svg>${['首页','患者','科普视频','知识问答','小助手','更多'][i]}</a>`).join('')}</nav>
           </div>
           <div id="globalToast" class="toast fixed bottom-5 right-5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-lg"></div>
         `;
 
+        if(page==='/assistant')bindAssistant();
         if (page === '/ai') bindAiInteractions();
         if (page === '/patients') bindPatientInteractions();
         if (page === '/home') {
