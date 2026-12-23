@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#076b79">
+<title>小安 · 百炼语音短测</title>
+<link rel="stylesheet" href="assessment.css">
+<link rel="manifest" href="app.webmanifest">
+<script type="module" src="voice-trial.js"></script>
+</head>
+<body>
+<header><a href="./index.html#/assistant">返回小助手</a></header>
+<main>
+<h1>和小安语音通话</h1>
+<section class="panel">
+<p>本次试测最长 60 秒。连通后可以直接说话，语音会传给阿里云百炼。请使用模拟回答。</p>
+<form id="voice-form">
+<label for="access-code">个人试测口令</label>
+<input id="access-code" type="password" autocomplete="off" required maxlength="128" style="width:100%;padding:.7rem;margin:.5rem 0 1rem;font-size:1rem">
+<div class="actions">
+<button type="submit" id="connect" class="primary">开始语音测评</button>
+<button type="button" id="disconnect" hidden>挂断</button>
+<button type="button" id="hear" hidden>开启声音</button>
+</div>
+</form>
+<audio id="remote-voice" autoplay playsinline></audio>
+<p role="status" id="call-status"></p>
+<p id="caption"></p>
+</section>
+</main>
+</body>
+</html>
