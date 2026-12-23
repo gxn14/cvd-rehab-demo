@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#076b79">
+  <title>居家心脏康复 · 语音试测</title>
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="apple-touch-icon" href="./180.png">
+  <link rel="stylesheet" href="./assessment.css">
+  <script src="./install.js" defer></script>
+  <script type="module" src="./assessment.js"></script>
+</head>
+<body>
+  <header><a href="./index.html#/assistant">返回小助手</a><button type="button" data-install>添加到手机桌面</button></header>
+  <main>
+    <h1>居家心脏康复语音试测</h1>
+    <section id="intro" class="panel">
+      <p>我想聊聊您在家怎么做康复。照平常的情况说就行，记不清或不想说也可以告诉我。</p>
+      <p class="note">浏览器语音试测 · 规则判档。请使用模拟回答。浏览器语音识别可能需要联网。</p>
+      <button class="primary" id="start" type="button">开始测评</button>
+    </section>
+    <section id="interview" class="panel" hidden>
+      <p id="progress" class="note"></p>
+      <progress id="progress-bar" max="21" aria-label="测评进度"></progress>
+      <h2 id="question" tabindex="-1"></h2>
+      <div class="actions">
+        <button id="repeat" type="button">再听一遍</button>
+        <button id="listen" class="primary" type="button">按一下说话</button>
+      </div>
+      <form id="answer-form">
+        <label for="answer">核对识别文字，也可以直接打字</label>
+        <textarea id="answer" rows="2" maxlength="500" required></textarea>
+        <button class="primary" type="submit">确认回答</button>
+      </form>
+      <div class="actions secondary">
+        <button id="skip" type="button">跳过这题</button>
+        <button id="pause" type="button">暂停测评</button>
+        <button id="finish" type="button">结束测评</button>
+      </div>
+    </section>
+    <p id="notice" role="status"></p>
+    <section id="results" class="panel" hidden>
+      <h2 tabindex="-1" id="results-title">本次得分</h2>
+      <p id="summary"></p>
+      <ul id="dimensions"></ul>
+      <button id="read-result" type="button">再听一遍得分</button>
+      <details><summary>查看逐题记录</summary>
+        <table aria-label="逐题记录">
+          <thead><tr><th scope="col">题号</th><th scope="col">维度</th><th scope="col">档位</th><th scope="col">分值</th><th scope="col">状态</th></tr></thead>
+          <tbody id="records"></tbody>
+        </table>
+      </details>
+      <button id="restart" type="button">清除本次记录并重新开始</button>
+    </section>
+    <noscript>请启用 JavaScript 后打开语音试测。</noscript>
+  </main>
+</body>
+</html>
