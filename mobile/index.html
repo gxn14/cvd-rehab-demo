@@ -71,7 +71,7 @@
       }
       input, select, textarea, button { font: inherit; }
     </style>
-  <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="180.png">
+  <script src="install.js" defer></script><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="180.png">
 <meta name="theme-color" content="#076b79"><script src="config.js"></script>
 <style>
 .dock{display:none}
@@ -1280,16 +1280,18 @@ main section{overflow-x:auto}
         const player=document.getElementById('preview');
         player.hidden=false;player.src=clip=URL.createObjectURL(input.files[0]);
       }
-      if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('./sw.js');
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
       function renderAssistant(){
         const web = /^https:\/\//.test(qaUrl);
         const api = typeof assistantApi==='string' && /^https:\/\//.test(assistantApi);
         return `<section class="bg-white rounded-3xl shadow-soft p-5 mx-auto max-w-2xl">
           <div class="flex items-center gap-3"><div class="rounded-2xl bg-teal-700 text-white text-3xl p-3">✦</div>
           <div><h1 class="font-bold text-2xl">小安 · 量表访谈助手</h1><p class="text-sm text-teal-700">大模型问答 · ${api||web?'科研测试':'个人内测'}</p></div></div>
-          <div class="rounded-2xl bg-teal-50 p-4 my-5 leading-7">${api||web?'可以咨询心脏康复相关的科普问题。':'小安可通过文字逐题访谈。仅限项目负责人登录测试，请使用模拟数据。公开科普内容请前往知识问答。'}</div>
+          <div class="rounded-2xl bg-teal-50 p-4 my-5 leading-7">${api||web?'可以咨询心脏康复相关的科普问题。':'可以在手机上按题试用语音访谈。有私有试测入口的设备，也可以打开原有的小安。'}</div>
           ${web?'<a class="block text-center bg-teal-700 text-white rounded-xl p-3 mb-4" target="_blank" rel="noopener noreferrer" id="assistantLink">打开阿里云小助手 ↗</a>':''}
           ${api?`<form id="askModel"><textarea aria-label="输入问题" required maxlength="1000" class="border w-full rounded-xl p-3" placeholder="输入康复科普问题"></textarea><button class="bg-teal-700 text-white rounded-xl px-5 py-3 disabled:opacity-50">发送</button><div class="whitespace-pre-wrap break-words my-4" role="status"></div></form>`:''}
+          <a class="block text-center bg-teal-700 text-white rounded-xl p-3 mb-4" href="./assessment.html">开始 21 项语音试测</a>
+          <button type="button" data-install class="block w-full text-center border border-teal-700 text-teal-800 font-bold rounded-xl p-3 mb-4">添加到手机桌面</button>
           <div id="testEntry" class="mb-4" hidden><a class="block text-center bg-teal-700 text-white rounded-xl p-3" target="_blank" rel="noopener noreferrer" id="testOpen">进入小安私有测试页 ↗</a></div>
           <a class="block text-center border border-teal-700 text-teal-800 font-bold rounded-xl p-3" href="#/ai">查看知识问答 →</a>
           <p class="text-sm text-slate-500 mt-5">仅供科研演示，请勿输入真实患者信息。回答不能替代医生诊疗。</p></section>`;
@@ -1349,6 +1351,8 @@ main section{overflow-x:auto}
             </header>
 
             <main class="mx-auto max-w-6xl">
+              ${page === '/home' ? '<div class="mb-4 flex flex-wrap gap-3"><a href="./assessment.html" class="rounded-xl bg-teal-700 px-4 py-3 font-bold text-white">开始 21 项语音试测</a><button type="button" data-install class="rounded-xl border border-teal-700 px-4 py-3 font-bold text-teal-800">添加到手机桌面</button></div>' : ''}
+
               <div class="mb-4 flex items-center justify-between gap-3">
                 <div class="text-sm text-slate-500">${routeMeta[page]}</div>
                 <div class="flex items-center gap-2">

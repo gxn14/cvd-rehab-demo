@@ -1,0 +1,23 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; background: #f5fafc; color: #173439; line-height: 1.55 }
+* { box-sizing: border-box }
+body { margin: 0; padding: 0 max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)) }
+header, main { max-width: 39rem; margin: auto }
+header { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: max(.75rem, env(safe-area-inset-top)) 0 .5rem }
+a { color: #076b79; text-underline-offset: .2em }
+h1 { font-size: clamp(1.6rem, 5.8vw, 2.25rem); line-height: 1.23 }
+h2 { font-size: clamp(1.3rem, 5vw, 1.65rem); line-height: 1.4 }
+.panel { background: white; border: 1px solid #d2e4e7; border-radius: 1rem; padding: clamp(.85rem, 4vw, 1.5rem) }
+button, textarea { font: inherit; color: inherit }
+button { min-height: 44px; padding: .5rem .78rem; border: 1px solid #3f6b70; border-radius: .65rem; background: white; cursor: pointer }
+button:disabled { opacity: .53; cursor: default }
+button.primary { background: #076b79; border-color: #076b79; color: white; font-weight: 700 }
+.actions { display: flex; flex-wrap: wrap; gap: .55rem }
+.secondary { margin-top: 1rem }
+.note { color: #405e63 }
+progress { accent-color: #076b79; width: 100%; height: .6rem; display: block }
+label { display: block; margin-top: 1rem }
+textarea { display: block; resize: vertical; width: 100%; padding: .7rem; border: 1px solid #5d7f83; border-radius: .6rem; margin: .35rem 0 .65rem; font-size: 1rem }
+details { margin: 1rem 0; overflow-x: auto }
+summary { cursor: pointer; color: #076b79 }
+table { width: 100%; border-collapse: collapse; margin: .5rem 0; font-size: .82rem }
+th, td { padding: .5rem .22rem; text-align: left; border-bottom: 1px solid #d2e4e7; white-space: nowrap }
