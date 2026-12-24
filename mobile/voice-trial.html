@@ -1,33 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#076b79">
-<title>小安 · 百炼语音短测</title>
-<link rel="stylesheet" href="assessment.css">
-<link rel="manifest" href="app.webmanifest">
-<script type="module" src="voice-trial.js"></script>
-</head>
-<body>
-<header><a href="./index.html#/assistant">返回小助手</a></header>
-<main>
-<h1>和小安语音通话</h1>
-<section class="panel">
-<p>本次试测最长 60 秒。连通后可以直接说话，语音会传给阿里云百炼。请使用模拟回答。</p>
-<form id="voice-form">
-<label for="access-code">个人试测口令</label>
-<input id="access-code" type="password" autocomplete="off" required maxlength="128" style="width:100%;padding:.7rem;margin:.5rem 0 1rem;font-size:1rem">
-<div class="actions">
-<button type="submit" id="connect" class="primary">开始语音测评</button>
-<button type="button" id="disconnect" hidden>挂断</button>
-<button type="button" id="hear" hidden>开启声音</button>
-</div>
-</form>
-<audio id="remote-voice" autoplay playsinline></audio>
-<p role="status" id="call-status"></p>
-<p id="caption"></p>
-</section>
-</main>
-</body>
-</html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#076b79"><meta name="apple-mobile-web-app-capable" content="yes"><title>小安 · 私人语音测评</title><link rel="stylesheet" href="assessment.css"><link rel="apple-touch-icon" href="180.png"><link rel="manifest" href="app.webmanifest"></head><body>
+<header><a href="./index.html#/assistant">返回小助手</a></header><main><h1>小安 · 私人语音测评</h1><section class="panel"><p>居家心脏康复自我管理量表 · 5个维度、21题</p><p>当前为60秒语音连通短测，不是完整量表测评。请使用模拟回答。每次授权只允许一部手机的一个浏览器、一次模型连接尝试。</p><form id="form"><label for="code">个人试测口令</label><input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="128" style="width:100%;padding:.7rem;margin:.5rem 0 1rem"><div class="actions"><button id="start" type="submit" class="primary">开始语音试测</button><button id="stop" type="button" hidden>挂断</button><button id="hear" type="button" hidden>开启声音</button></div></form><audio id="audio" autoplay playsinline></audio><p role="status" id="status">请先添加到主屏幕，从桌面图标打开后再输入口令。</p><p id="caption" style="white-space:pre-wrap;overflow-wrap:anywhere"></p></section><section class="panel"><h2>本次模型文字记录</h2><p>仅显示实际收到的模型文字。缺少评分记录时不补填分值。</p><div id="transcript" style="white-space:pre-wrap;overflow-wrap:anywhere"></div><button type="button" data-install>添加到手机桌面</button></section></main><script defer src="install.js"></script><script type="module">
+const BASE='https://cvd-rehab-private-trial.gongxiaonan7777.workers.dev';
+const $=id=>document.getElementById(id), enc=new TextEncoder(), hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('');
+let call, memoryKeys;
+async function keyPair(){if(memoryKeys)return memoryKeys;let db;try{db=await new Promise((resolve,reject)=>{let r=indexedDB.open('cvd-private-cloud-device-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('keys');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});let old=await new Promise((resolve,reject)=>{let r=db.transaction('keys').objectStore('keys').get('device');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(old?.privateKey&&old?.publicKey)return memoryKeys=old;}catch{}memoryKeys=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);if(db){try{await new Promise((resolve,reject)=>{let t=db.transaction('keys','readwrite');t.objectStore('keys').put(memoryKeys,'device');t.oncomplete=resolve;t.onerror=reject;t.onabort=reject;});}catch{}}return memoryKeys;}
+function errorMessage(status){if(status===403)return '口令或设备验证未通过。';if(status===429)return '本次试测额度已用完。请由研究者重新授权。';if(status===503)return '私人服务尚未启用，请等待研究者配置。';return '连接未成功（'+status+'）。不会自动重试。';}
+async function proof(code,sdp,signal){const keys=await keyPair();const h={'X-Trial-Code':code};let p=await fetch(BASE+'/api/pair',{method:'POST',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(await crypto.subtle.exportKey('jwk',keys.publicKey)),signal,credentials:'omit'});if(!p.ok&&p.status!==409)throw Error(errorMessage(p.status));let r=await fetch(BASE+'/api/challenge',{method:'POST',headers:h,signal,credentials:'omit'});if(!r.ok)throw Error(errorMessage(r.status));let {nonce}=await r.json();let digest=hex(await crypto.subtle.digest('SHA-256',enc.encode(sdp)));let sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},keys.privateKey,enc.encode(nonce+'\n'+digest));return {...h,'X-Device-Nonce':nonce,'X-Device-Signature':btoa(String.fromCharCode(...new Uint8Array(sig)))};}
+function close(msg){let c=call;if(!c)return;call=null;c.abort.abort();clearTimeout(c.timer);c.stream?.getTracks().forEach(t=>t.stop());c.channel?.close();c.peer?.close();$('audio').srcObject=null;$('stop').hidden=true;$('hear').hidden=true;$('start').disabled=false;$('code').value='';$('status').textContent=msg;}
+function send(c,action,input,parameters={}){c.channel.send(JSON.stringify({header:{action,task_id:c.id,streaming:'duplex'},payload:{input,parameters,task_group:'aigc',task:'multimodal-generation',function:'generation',model:'multimodal-dialog'}}));}
+function receive(c,data){if(c!==call)return;let e;try{e=JSON.parse(data);}catch{return;}let o=e.payload?.output??e,kind=o.event||e.header?.event||e.type;if(kind==='task-failed'||kind==='Error'||e.header?.error_code)return close('百炼未能启动对话。请研究者检查项目权限及额度。');if(kind==='Stopped'||kind==='task-finished')return close('本次通话已结束。');if(o.dialog_id)c.dialog=o.dialog_id;if(o.state==='Listening'){$('status').textContent='正在听，您可以说话。';if(!c.started&&c.dialog){c.started=true;send(c,'continue-task',{directive:'RequestToRespond',type:'prompt',dialog_id:c.dialog,text:'开始测评'});}}if(kind==='RespondingStarted'||o.state==='Responding'){c.started=true;$('status').textContent='小安正在说话。';}if(kind==='RespondingContent'&&typeof o.text==='string'){const key=o.round_id||o.llm_request_id||c.round;if(key!==c.textKey){c.textKey=key;c.partial='';}if(o.text){if(o.text.startsWith(c.partial))c.partial=o.text;else if(!c.partial.endsWith(o.text))c.partial+=o.text;}$('caption').textContent=c.partial;if(o.finished&&c.partial&&!c.done.has(key)){c.done.add(key);$('transcript').textContent+=($('transcript').textContent?'\n\n':'')+c.partial;c.round++;}}}
+async function play(){try{await $('audio').play();$('hear').hidden=true;}catch{if(call)$('hear').hidden=false;}}
+$('form').onsubmit=async e=>{e.preventDefault();if(call)return;let code=$('code').value.trim();if(!/^[a-fA-F0-9]{32,128}$/.test(code)){$('status').textContent='请输入研究者提供的有效口令。';return;}let c={id:crypto.randomUUID().replaceAll('-',''),abort:new AbortController(),round:0,done:new Set(),partial:''};call=c;$('start').disabled=true;$('stop').hidden=false;$('caption').textContent='';$('transcript').textContent='';$('status').textContent='请允许使用麦克风。';try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(call!==c){stream.getTracks().forEach(t=>t.stop());return;}c.stream=stream;c.timer=setTimeout(()=>close('60秒短测结束，麦克风已关闭。'),60000);$('status').textContent='正在验证设备及连接权限。';let peer=c.peer=new RTCPeerConnection();peer.onconnectionstatechange=()=>{if(c===call&&['closed','failed','disconnected'].includes(peer.connectionState))close('连接已断开。');};peer.ontrack=({track})=>{if(c!==call)return;$('audio').srcObject=new MediaStream([track]);play();};stream.getAudioTracks().forEach(track=>peer.addTrack(track,stream));let channel=c.channel=peer.createDataChannel('oai-events');channel.onmessage=e=>receive(c,e.data);peer.ondatachannel=e=>{e.channel.onmessage=channel.onmessage;};channel.onclose=()=>{if(c===call)close('通话已断开。');};channel.onopen=()=>{if(c!==call)return;$('status').textContent='语音已连接，正在启动访谈。';send(c,'run-task',{workspace_id:c.workspace,app_id:c.appId,directive:'Start'},{client_info:{user_id:c.id,device:{uuid:c.id}},upstream:{mode:'duplex',type:'Audio',sample_rate:'16000'},downstream:{sample_rate:24000,audio_format:'pcm'}});};let offer=await peer.createOffer();await peer.setLocalDescription(offer);const h=await proof(code,offer.sdp,c.abort.signal);if(c!==call)return;let r=await fetch(BASE+'/api/connect',{method:'POST',headers:{'Content-Type':'application/sdp',...h},body:offer.sdp,signal:c.abort.signal,credentials:'omit',redirect:'error'});if(c!==call)return;if(!r.ok)return close(errorMessage(r.status));let {answer,workspace,appId}=await r.json();if(c!==call)return;c.workspace=workspace;c.appId=appId;await peer.setRemoteDescription({type:'answer',sdp:answer});}catch(error){if(c===call)close(error.name==='NotAllowedError'?'请允许麦克风权限。':/口令|额度|私人服务|连接未成功/.test(error.message)?error.message:'连接失败，请检查网络。不会自动重试。');}};
+$('stop').onclick=()=>close('已挂断，麦克风已关闭。');$('hear').onclick=play;window.addEventListener('pagehide',()=>close('已离开测评。'));document.addEventListener('visibilitychange',()=>{if(document.hidden)close('已切换后台，通话已结束。');});
+</script></body></html>
