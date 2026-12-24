@@ -1,0 +1,23 @@
+{
+  "name": "小安 · 百炼语音助手",
+  "short_name": "小安百炼",
+  "id": "./private-voice-v2.html",
+  "start_url": "./private-voice-v2.html",
+  "scope": "./private-voice-v2.html",
+  "display": "standalone",
+  "theme_color": "#076b79",
+  "background_color": "#f5fafc",
+  "icons": [
+    {
+      "src": "mobile/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "mobile/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "lang": "zh-CN"
+}
