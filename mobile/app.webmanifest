@@ -1,7 +1,7 @@
 {
-  "name": "小安 · 私人语音测评",
-  "short_name": "小安语音",
-  "start_url": "./voice-trial.html",
+  "name": "居家心脏康复",
+  "short_name": "心脏康复",
+  "start_url": "./index.html",
   "display": "standalone",
   "theme_color": "#076b79",
   "background_color": "#f5fafc",
@@ -17,7 +17,7 @@
       "type": "image/png"
     }
   ],
-  "id": "./voice-trial.html",
+  "id": "./index.html",
   "scope": "./",
   "lang": "zh-CN"
 }
